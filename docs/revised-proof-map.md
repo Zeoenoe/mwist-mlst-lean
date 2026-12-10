@@ -35,6 +35,11 @@ degree law, normalized weights, and the stated tolerance budgets.
 
 [`rounding_of_forest_partition`](../MWISTMLST/Upgrade/FromInput.lean) derives these inputs for a normalized graph using only the forest-partition hypothesis on its extreme support. The proof chooses the extreme point by compactness and sets the tolerance from the graph size. It does not implement the polynomial-time stationary-point search.
 
+The degree law is **already checked** by a weighted determinant proof. The
+alternative route uses spanning-tree stability from [Borcea, Brändén &
+Liggett, §3.4](https://arxiv.org/abs/0707.2340). See the [vendored source and
+license](../MWISTMLST/Vendor/README.md) for the incidence-minor results.
+
 ### How the scalar certificate works
 
 [`Scalar.lean`](../MWISTMLST/Upgrade/Scalar.lean) handles one Bernoulli
@@ -63,37 +68,43 @@ a false inequality. The generator is not needed to build.
 | Executable subset enumeration returns an optimal tree, including on a singleton | [`mem_enumerateTrees`, `exactLeaves_spec`](../MWISTMLST/Upgrade/ExactLeaves.lean) |
 | Charge for a bad square or triangle given the exchange counts | [`badSquareCharge`, `triangleCharge`](../MWISTMLST/Upgrade/LeafGain.lean) |
 | Two-child price, three-child endpoint quadratics, harmonic bound for all arities at least 16 | [`twoChildPrice`, `ringPrice`, `threeEndpoint`, `largeArity`](../MWISTMLST/Upgrade/Pieces.lean) |
+| From a fixed ordered cover to an actual tree: select first parents, count distinct winning pieces, retain the unmarked forest and complete it; obtain one ordinary candidate attaining at least the mean net score for any finite order law | [`PieceOrder.ofCover`, `gateScore_le`, `scoredCandidate`, `scoredCandidate_mean`](../MWISTMLST/Upgrade/OrderRepair.lean) |
+| Simultaneous bound on ordinary branching and on labeled square witnesses lost during repair | [`PieceOrder.labeledRepairWithWitnesses`](../MWISTMLST/Upgrade/OrderRepair.lean) |
+| Lift a quotient tree with specified physical edge labels through a forest spanning each contraction block; retain the surviving witness edges and count ordinary and block contributions on one tree of the original graph | [`expandQuotientTree`, `PieceOrder.expandedCandidate`](../MWISTMLST/Upgrade/ExpandTree.lean) |
 | Repair-loss arithmetic and the six-leaf bound for an eleven-vertex attachment | [`repairedSurplus`, `attachmentLeaves`](../MWISTMLST/Upgrade/Pieces.lean) |
 | Combining the two cycle prices, including the case of no cycles, and the high-girth estimate | [`cycleCount`, `candidateGain`](../MWISTMLST/Upgrade/LeafGain.lean) |
 | Selecting a best actual spanning tree from supplied candidates | [`bestTree_of_candidate_estimates`](../MWISTMLST/Upgrade/Candidates.lean) |
 
 [`selectLeaves_spec`](../MWISTMLST/Upgrade/ExactLeaves.lean) verifies the branch at the manuscript's cutoff. At or below the cutoff it enumerates edge subsets, filters for spanning trees, and returns one with maximum leaf count; there is no supplied candidate family in this branch. Above the cutoff it compares the trees in a supplied list. The improved guarantee there is conditional on feasibility and the structural estimates in `GainData`; the code does not yet construct that list and those estimates from the graph.
 
-## Not yet formalized in Lean
+**What the repair theorem starts from.** Number the pieces of a nonempty ordered cover. Each covered nonroot has a parent edge in its piece, pointing to its root or another covered vertex at smaller depth. The first such piece determines the parent; there is no condition forcing neighbors of the global root to choose it. An unmarked tail points to a sink or decreases the pair (first-cover index, depth). These retained arcs are a forest. Complete it inside each proposal component, then to a spanning tree of the graph.
 
-The entries below identify the mathematical source of each hypothesis and the step missing from this repository.
+For any fixed order with $Z$ marks, the ordinary tree has at least $1+U-2Z$ leaves, where $U$ counts the realized within-piece and successful distinct-second-piece scores (the non-light contribution in Lean uses the positive part of child count minus one, which dominates the signed score). For square witnesses, at most $2Z$ witness centers can lose one of their proposed edges. This does not claim that the LP attains a given expected score or that finding the order is polynomial.
 
-The degree-decomposition entry is now verified rather than assumed. The proof above uses a weighted determinant directly, not a formalization of the full multivariate stability theorem of [Borcea, Brändén and Liggett](https://arxiv.org/abs/0707.2340). See the [vendored source and license](../MWISTMLST/Vendor/README.md) for the incidence-minor results used by the determinant proof.
+**What lifting verifies.** Supply an original-graph forest whose components are exactly the contraction blocks, and one physical edge for each chosen quotient edge. Their union is a spanning tree of the original graph: the quotient tree connects the blocks, and any cycle using an external edge would contradict that edge being a bridge in the quotient tree. `expandedCandidate` counts the actual degree surplus outside the ordinary singleton blocks and retains both physical edges of every surviving witness on that same tree. Instantiating the internal paths and identifying this degree sum with the separate triangle/square port certificates remain manuscript-specific obligations.
 
-### MWIST: two-tree cover (manuscript lemma + classical theorem)
+## 没有形式化的已有定理
 
-1. **Manuscript step.** For an extreme point of the degree-preserving slice of the spanning-tree polytope, the *Support sparsity* lemma proves that its positive support $H$ satisfies $|E_H(U)|\le 2(|U|-1)$ for every vertex set $U$ of size at least two. This is not a property of arbitrary connected supports.
-2. **Classical step.** By [Nash-Williams, *Decomposition of Finite Graphs Into Forests* (1964)](https://doi.org/10.1112/jlms/s1-39.1.12), this inequality allows the edges of $H$ to be partitioned into two forests. Since $H$ is connected, each forest extends to a spanning tree of $H$. The two trees cover every support edge; they need not be edge-disjoint.
+| Published input | Where it applies |
+| --- | --- |
+| [Goemans, *Minimum Bounded Degree Spanning Trees* (FOCS 2006), Thm. 6](https://math.mit.edu/~goemans/PAPERS/bmst-focs06.pdf#page=4) | For a basic feasible point of the degree-bounded tree relaxation, the support satisfies $\lvert E_H(U)\rvert\le 2\lvert U\rvert-3$ for $\lvert U\rvert\ge2$. In the degree-preserving slice, use upper bounds $\mu_v$: their sum is $2(n-1)$, exactly the sum of the fractional degrees, so all are tight. The rank argument uses the tight constraint rows, not integrality of their right-hand sides. Lean checks tight-chain counting, not this full rank argument. |
+| [Nash-Williams, *Decomposition of Finite Graphs Into Forests* (1964)](https://doi.org/10.1112/jlms/s1-39.1.12) | The weaker bound $\lvert E_H(U)\rvert\le2(\lvert U\rvert-1)$ suffices to partition the edges into two forests. Goemans explicitly makes this deduction after Thm. 7. Extending these forests to two covering trees of a connected support **is** kernel-checked. |
+| [Bonsma & Zickfeld, Fig. 25 and Lemma 7](https://arxiv.org/pdf/0707.2760#page=20) | For their two-terminal diamond/blossom rules F1/F2, $(G,k)$ is a yes-instance exactly when $(G',k-1)$ is. This concerns those two local reductions, not the entire preprocessing and lifting sequence in this manuscript. |
+| [Bonsma & Zickfeld, Thm. 1](https://arxiv.org/pdf/0707.2760#page=2) | For a connected simple graph on at least two vertices without a 2-necklace or 2-blossom, there are at least $(N+4)/3$ leaves, where $N$ counts vertices of degree at least three. The original bound is stronger when the minimum degree is at most two. The manuscript must establish the exclusions on the reduced graph. |
+| [Mafuta, Mukwembi, Munyira & Rodrigues (2025), Thm. 1](https://doi.org/10.4134/BKMS.b210738) | A connected simple graph on $N$ vertices with minimum degree at least three and girth at least five has a spanning tree with at least $(2N+4)/5$ leaves. It applies to the completed graph **after** those hypotheses are established, not directly to the input graph. |
 
-Lean verifies the tight-chain block count, extension of the two forests to covering trees, and cancellation from those trees. It does not yet derive the independent-column count on the actual extreme slice, or invoke a checked forest-partition theorem on that support.
-
-### MLST: candidate-tree estimates (manuscript-specific)
+## Manuscript-specific steps
 
 The [`largeCase` hypothesis](../MWISTMLST/Upgrade/Candidates.lean) requires the estimates in `GainData` for the **same** reduced instance, optimum and candidate family if its best tree falls below the claimed ratio. No cited theorem supplies that package.
 
 | Step not yet formalized | Source and scope |
 | --- | --- |
-| Reduction and lifting | Degree-two chain compression and its leaf-density bound are verified. The manuscript also uses the diamond and blossom reductions of [Bonsma and Zickfeld](https://arxiv.org/abs/0707.2760); these and the lift through the combined reductions remain to be verified. |
+| Reduction and lifting | Degree-two chain compression and its leaf-density bound are verified. The lift through the combined sequence, including the two Bonsma–Zickfeld reductions above, remains to be verified. |
 | Grouped pieces, branching and four-arm stars | The connected grouped cut is verified on simple graphs, as is forcing disjoint stars **in the given graph**. The lift of stars from the simplified core, the translation to all rooted LP piece constraints and scores (including labeled parallel-edge quotients), and the full strengthened scoring bounds remain unverified. The old local-scoring proof imposed an extra condition on covered neighbors of the global root that the revised piece definition does not impose. |
-| Short cycles, repair and ports | The manuscript's *Repair and port witnesses* and *Port comparison* lemmas relate exchanges in the labeled quotient to the candidate trees. Lean checks the local port cases and charge arithmetic, not that graph-level comparison. |
+| Order, short cycles and ports | Fixed-order repair and lifting through a supplied block forest are checked above. Still missing: the weighted order law and its fast conditional expectations for the chosen gates, constructing the port-optimal block paths and applying their local prices on the expanded tree, and the comparison-tree exchanges in *Port comparison*. The latter is the manuscript's argument, not a consequence of Bonsma–Zickfeld. |
 | High-girth candidate | [Mafuta, Mukwembi, Munyira and Rodrigues](https://doi.org/10.4134/BKMS.b210738) give a leaf bound for graphs of minimum degree at least three and girth at least five. Constructing a graph to which that bound applies and transferring the bound back to a candidate are the manuscript's *High-Girth Completion* argument. |
 
-**Algorithmic scope.** The matching parameters have a proved linear-in-rounds bit bound, and conditioning has a proved determinant query formula. This is not a bit-cost analysis of the determinant algorithm or an implementation of stationary/extreme-point search. For MLST the small-instance enumeration is executable and proved exact; large-instance candidate generation and the end-to-end time bound remain unverified.
+**Algorithmic scope.** Standard rational polyhedral optimization is an external tool (Grötschel, Lovász & Schrijver, [*Geometric Algorithms and Combinatorial Optimization*, Ch. 6](https://doi.org/10.1007/978-3-642-78240-4)). It does not establish the full running time of either algorithm. The matching parameters and scan budget have proved bounds, and conditioning has a proved determinant query formula. A full bit-cost analysis and stationary/extreme-point search are not verified. For MLST the small-instance enumeration is executable and proved exact; large-instance candidate generation and the end-to-end time bound remain unverified.
 
 ## Reproduce
 

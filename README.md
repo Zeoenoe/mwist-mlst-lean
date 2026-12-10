@@ -11,15 +11,17 @@ lists the verified lemmas, their hypotheses, and the parts of the paper not yet 
 
 The [grouped cut](MWISTMLST/Upgrade/AuxiliaryGroups.lean) starts from an actual rooted spanning tree and partitions its edges into connected blocks with checked size and count bounds. It does not assume an auxiliary tree as input. Neither polynomial-time algorithm is yet verified end to end for arbitrary input graphs.
 
-## Not yet formalized in Lean
+**MLST repair and lifting.** For an ordered cover, Lean [checks the first-parent choices and the candidate's leaf bound](MWISTMLST/Upgrade/OrderRepair.lean). Given a forest spanning the individual contraction blocks, the [lifting theorem](MWISTMLST/Upgrade/ExpandTree.lean) produces a tree of the original graph, retains the physical edges of surviving witnesses, and counts surplus on that same tree. The strengthened expected score and its comparison with the optimum are still conditional in the large-branch guarantee.
 
-| Hypothesis of the Lean theorem | Mathematical source |
+## 没有形式化的已有定理
+
+| Result used from the literature | Source and scope |
 | --- | --- |
-| MWIST: end-to-end polynomial bit complexity | [Parameter size](MWISTMLST/Upgrade/MatchingBits.lean), [branch-mass size and the scan budget](MWISTMLST/Upgrade/MassBits.lean) are bounded. This does not implement the stationary-point algorithm or bound the cost of every determinant operation. |
-| MWIST: cover of the support by two spanning trees | The manuscript's *Support sparsity* lemma supplies the density bound required by [Nash-Williams' forest decomposition theorem](https://doi.org/10.1112/jlms/s1-39.1.12). |
-| MLST: structural estimates for the candidate trees | These depend on the manuscript's construction and analysis. The cited leaf bounds are inputs to that argument, not proofs of the candidate estimates. |
+| MWIST: sparsity of an extreme support; partition into two forests | [Goemans (2006), Thm. 6 and the paragraph after Thm. 7](https://math.mit.edu/~goemans/PAPERS/bmst-focs06.pdf#page=4); [Nash-Williams (1964)](https://doi.org/10.1112/jlms/s1-39.1.12). The extension from forests to spanning trees is already checked. |
+| MLST: two-terminal diamond and blossom reductions; leaves after reduction | Bonsma & Zickfeld, [Fig. 25 and Lemma 7](https://arxiv.org/pdf/0707.2760#page=20) for F1/F2; [Thm. 1](https://arxiv.org/pdf/0707.2760#page=2) for the leaf bound in graphs with neither a 2-necklace nor a 2-blossom. |
+| MLST: leaves in high-girth graphs | [Mafuta et al. (2025), Thm. 1](https://doi.org/10.4134/BKMS.b210738), for connected simple graphs of minimum degree at least three and girth at least five. |
 
-The [proof map](docs/revised-proof-map.md#not-yet-formalized-in-lean) gives the precise dependencies. This is a statement about Lean coverage, not a list of open mathematical problems.
+The [proof map](docs/revised-proof-map.md) distinguishes these published inputs from the manuscript's own candidate construction, lifting arguments and bit-complexity analysis. The latter are not consequences of the cited theorems alone.
 
 ## Build and check
 

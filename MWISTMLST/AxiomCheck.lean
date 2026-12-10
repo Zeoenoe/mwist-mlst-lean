@@ -7,6 +7,8 @@ public import MWISTMLST.Upgrade.CoreCount
 public import MWISTMLST.Upgrade.AuxiliaryGroups
 public import MWISTMLST.Upgrade.TightChain
 public import MWISTMLST.Upgrade.ForceForest
+public import MWISTMLST.Upgrade.OrderRepair
+public import MWISTMLST.Upgrade.ExpandTree
 public import MWISTMLST.Upgrade.ExactLeaves
 public import MWISTMLST.MLST.Compression
 import Lean.Util.CollectAxioms
@@ -44,6 +46,14 @@ run_cmd do
       ``MWISTMLST.Upgrade.Internal.manuscript_matching_fuel,
       ``MWISTMLST.Upgrade.Leaf.forceDisjointStars,
       ``MWISTMLST.Upgrade.Leaf.forceFourArms_on_optimum,
+      ``MWISTMLST.Upgrade.Leaf.PieceOrder.ofCover,
+      ``MWISTMLST.Upgrade.Leaf.PieceOrder.repair,
+      ``MWISTMLST.Upgrade.Leaf.PieceOrder.gateScore_le,
+      ``MWISTMLST.Upgrade.Leaf.PieceOrder.scoredCandidate,
+      ``MWISTMLST.Upgrade.Leaf.PieceOrder.scoredCandidate_mean,
+      ``MWISTMLST.Upgrade.Leaf.PieceOrder.labeledRepairWithWitnesses,
+      ``MWISTMLST.Upgrade.Leaf.expandQuotientTree,
+      ``MWISTMLST.Upgrade.Leaf.PieceOrder.expandedCandidate,
       ``MWISTMLST.Upgrade.Internal.rounding_of_forest_partition,
       ``MWISTMLST.Upgrade.Leaf.exactLeaves_spec, ``MWISTMLST.Upgrade.Leaf.selectLeaves_spec,
       ``MWISTMLST.Upgrade.Leaf.opt_core_lower, ``MWISTMLST.exists_connected_compression,
