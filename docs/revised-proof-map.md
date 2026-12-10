@@ -1,10 +1,10 @@
 # Revised manuscript: 7/10 MWIST and (2/3 + 1/40,000,000) MLST
 
-This branch accompanies the manuscript **Deterministic Approximation Algorithms
+This repository accompanies the manuscript **Deterministic Approximation Algorithms
 for Maximum Weight Internal and Maximum Leaf Spanning Trees**, version
 `MWIST_07_and_MLST_23plus`. It is a **partial formalization**. Neither of
 the two graph algorithms has a verified end-to-end polynomial-time theorem
-for this version. The original results and their hypotheses remain separate.
+for this version.
 
 ## Vertex-weighted internal spanning tree
 
@@ -28,8 +28,7 @@ degree law, normalized weights, and the stated tolerance budgets.
 **Open:** construct the stationary point and its sparse support for arbitrary
 input; obtain the two-tree cover from the sparsity inequalities; derive the
 support-sized degree law from the weighted matrix-tree polynomial; assemble
-preprocessing and the bit-complexity proof. The earlier repository's degree-law
-interface has a different arity and does not prove this stronger hypothesis.
+preprocessing and the bit-complexity proof.
 
 ### How the scalar certificate works
 
