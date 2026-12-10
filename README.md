@@ -9,6 +9,12 @@ recorded in [`lake-manifest.json`](lake-manifest.json).
 
 ## Main results
 
+**Revised manuscript.** The stronger MWIST and MLST bounds are being
+formalized separately on this branch. The [revised proof map](docs/revised-proof-map.md)
+lists the checked declarations and the remaining hypotheses. Neither revised
+polynomial-time theorem is formalized end to end. The table below concerns
+the earlier manuscript.
+
 | Problem | Guarantee | Lean declaration |
 | --- | --- | --- |
 | MWIST | Internal weight at least $(1-e^{-1})\operatorname{OPT}_{\mathrm{int}}$, assuming the BBL degree decomposition. The conditional-expectation bound also holds against the LP optimum. | [`MWISTMLST.mwistRound_guarantee`](MWISTMLST/MWIST/Derandomization.lean) |
