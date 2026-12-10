@@ -15,7 +15,7 @@ The [grouped cut](MWISTMLST/Upgrade/AuxiliaryGroups.lean) starts from an actual 
 
 | Hypothesis of the Lean theorem | Mathematical source |
 | --- | --- |
-| MWIST: end-to-end polynomial bit complexity | The [exact representation size of the matching parameters](MWISTMLST/Upgrade/MatchingBits.lean) is bounded. This does not implement the stationary-point algorithm or bound the cost of every determinant operation. |
+| MWIST: end-to-end polynomial bit complexity | [Parameter size](MWISTMLST/Upgrade/MatchingBits.lean), [branch-mass size and the scan budget](MWISTMLST/Upgrade/MassBits.lean) are bounded. This does not implement the stationary-point algorithm or bound the cost of every determinant operation. |
 | MWIST: cover of the support by two spanning trees | The manuscript's *Support sparsity* lemma supplies the density bound required by [Nash-Williams' forest decomposition theorem](https://doi.org/10.1112/jlms/s1-39.1.12). |
 | MLST: structural estimates for the candidate trees | These depend on the manuscript's construction and analysis. The cited leaf bounds are inputs to that argument, not proofs of the candidate estimates. |
 

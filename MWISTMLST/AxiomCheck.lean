@@ -1,11 +1,12 @@
 module
 
 public import MWISTMLST.Upgrade.FromInput
-public import MWISTMLST.Upgrade.MatchingBits
+public import MWISTMLST.Upgrade.MassBits
 public import MWISTMLST.Upgrade.CompletionDet
 public import MWISTMLST.Upgrade.CoreCount
 public import MWISTMLST.Upgrade.AuxiliaryGroups
 public import MWISTMLST.Upgrade.TightChain
+public import MWISTMLST.Upgrade.ForceForest
 public import MWISTMLST.Upgrade.ExactLeaves
 public import MWISTMLST.MLST.Compression
 import Lean.Util.CollectAxioms
@@ -39,6 +40,10 @@ run_cmd do
       ``MWISTMLST.Upgrade.Internal.excessPGF_splits,
       ``MWISTMLST.Upgrade.Internal.weightedTreeDegreeLaw,
       ``MWISTMLST.Upgrade.Internal.matchingPasses_parameter_bits,
+      ``MWISTMLST.Upgrade.Internal.matchingBranch_bits,
+      ``MWISTMLST.Upgrade.Internal.manuscript_matching_fuel,
+      ``MWISTMLST.Upgrade.Leaf.forceDisjointStars,
+      ``MWISTMLST.Upgrade.Leaf.forceFourArms_on_optimum,
       ``MWISTMLST.Upgrade.Internal.rounding_of_forest_partition,
       ``MWISTMLST.Upgrade.Leaf.exactLeaves_spec, ``MWISTMLST.Upgrade.Leaf.selectLeaves_spec,
       ``MWISTMLST.Upgrade.Leaf.opt_core_lower, ``MWISTMLST.exists_connected_compression,
