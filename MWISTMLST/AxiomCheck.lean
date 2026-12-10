@@ -1,7 +1,10 @@
 module
 
-public import MWISTMLST.Upgrade.Matched
-public import MWISTMLST.Upgrade.Candidates
+public import MWISTMLST.Upgrade.FromInput
+public import MWISTMLST.Upgrade.CoreCount
+public import MWISTMLST.Upgrade.GroupedCut
+public import MWISTMLST.Upgrade.ExactLeaves
+public import MWISTMLST.MLST.Compression
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
@@ -15,6 +18,18 @@ open Lean Elab Command in
 run_cmd do
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for theoremName in #[``MWISTMLST.Upgrade.Internal.scalarBound,
+      ``MWISTMLST.Upgrade.Internal.exists_stationary_point,
+      ``MWISTMLST.Upgrade.Internal.exists_extreme_stationary,
+      ``MWISTMLST.Upgrade.Internal.positiveSupport_spec,
+      ``MWISTMLST.Upgrade.Internal.eligibleWeight_eq,
+      ``MWISTMLST.Upgrade.Internal.normalizedOptLower,
+      ``MWISTMLST.Upgrade.Internal.twoTreeCover_of_forests,
+      ``MWISTMLST.Upgrade.Internal.bernoulliFactors,
+      ``MWISTMLST.Upgrade.Internal.degreeLaw_of_splits,
+      ``MWISTMLST.Upgrade.Internal.rounding_of_forest_partition_and_real_roots,
+      ``MWISTMLST.Upgrade.Leaf.exactLeaves_spec, ``MWISTMLST.Upgrade.Leaf.selectLeaves_spec,
+      ``MWISTMLST.Upgrade.Leaf.opt_core_lower, ``MWISTMLST.exists_connected_compression,
+      ``MWISTMLST.Upgrade.Leaf.GroupTree.cut_spec, ``MWISTMLST.Upgrade.Leaf.GroupTree.fullPieceCount,
       ``MWISTMLST.Upgrade.Internal.roundMatched_guarantee,
       ``MWISTMLST.Upgrade.Leaf.triangleExpansion, ``MWISTMLST.Upgrade.Leaf.squareExpansion,
       ``MWISTMLST.Upgrade.Leaf.badSquareCharge, ``MWISTMLST.Upgrade.Leaf.triangleCharge,
