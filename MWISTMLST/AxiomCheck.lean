@@ -1,8 +1,11 @@
 module
 
 public import MWISTMLST.Upgrade.FromInput
+public import MWISTMLST.Upgrade.MatchingBits
+public import MWISTMLST.Upgrade.CompletionDet
 public import MWISTMLST.Upgrade.CoreCount
-public import MWISTMLST.Upgrade.GroupedCut
+public import MWISTMLST.Upgrade.AuxiliaryGroups
+public import MWISTMLST.Upgrade.TightChain
 public import MWISTMLST.Upgrade.ExactLeaves
 public import MWISTMLST.MLST.Compression
 import Lean.Util.CollectAxioms
@@ -24,12 +27,23 @@ run_cmd do
       ``MWISTMLST.Upgrade.Internal.eligibleWeight_eq,
       ``MWISTMLST.Upgrade.Internal.normalizedOptLower,
       ``MWISTMLST.Upgrade.Internal.twoTreeCover_of_forests,
+      ``MWISTMLST.Upgrade.Internal.tight_union_inter,
+      ``MWISTMLST.Upgrade.Internal.tight_block,
+      ``MWISTMLST.Upgrade.Internal.restricted_tight_block_count,
       ``MWISTMLST.Upgrade.Internal.bernoulliFactors,
       ``MWISTMLST.Upgrade.Internal.degreeLaw_of_splits,
-      ``MWISTMLST.Upgrade.Internal.rounding_of_forest_partition_and_real_roots,
+      ``MWISTMLST.Upgrade.Internal.weighted_matrix_tree,
+      ``MWISTMLST.Upgrade.Internal.completionDet_eq,
+      ``MWISTMLST.Upgrade.Internal.conditionalExpectation_det_queries,
+      ``MWISTMLST.Upgrade.Internal.marked_gram_det_ne_zero,
+      ``MWISTMLST.Upgrade.Internal.excessPGF_splits,
+      ``MWISTMLST.Upgrade.Internal.weightedTreeDegreeLaw,
+      ``MWISTMLST.Upgrade.Internal.matchingPasses_parameter_bits,
+      ``MWISTMLST.Upgrade.Internal.rounding_of_forest_partition,
       ``MWISTMLST.Upgrade.Leaf.exactLeaves_spec, ``MWISTMLST.Upgrade.Leaf.selectLeaves_spec,
       ``MWISTMLST.Upgrade.Leaf.opt_core_lower, ``MWISTMLST.exists_connected_compression,
       ``MWISTMLST.Upgrade.Leaf.GroupTree.cut_spec, ``MWISTMLST.Upgrade.Leaf.GroupTree.fullPieceCount,
+      ``MWISTMLST.Upgrade.Leaf.rootedGroups_of_tree, ``MWISTMLST.Upgrade.Leaf.GroupTree.cut_spanning_tree,
       ``MWISTMLST.Upgrade.Internal.roundMatched_guarantee,
       ``MWISTMLST.Upgrade.Leaf.triangleExpansion, ``MWISTMLST.Upgrade.Leaf.squareExpansion,
       ``MWISTMLST.Upgrade.Leaf.badSquareCharge, ``MWISTMLST.Upgrade.Leaf.triangleCharge,

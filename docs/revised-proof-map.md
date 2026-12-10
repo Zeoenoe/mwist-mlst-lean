@@ -14,7 +14,11 @@ for this version.
 | Ignore vertices that cannot be internal, then bound the optimum after normalization | [`fullDegreeTree`, `eligibleWeight_eq`, `normalizedOptLower`](../MWISTMLST/Upgrade/Preprocess.lean) |
 | Existence of a stationary point and an extreme point of its degree-preserving slice; connectedness, polytope membership and degree preservation on its positive support | [`exists_stationary_point`](../MWISTMLST/Upgrade/Stationary.lean), [`exists_extreme_stationary`, `positiveSupport_spec`](../MWISTMLST/Upgrade/SparsePoint.lean) |
 | From two covering forests to two covering spanning trees | [`twoTreeCover_of_forests`](../MWISTMLST/Upgrade/Stationary.lean) |
-| From a real-splitting excess-degree polynomial to Bernoulli factors and the support-sized degree law | [`bernoulliFactors`, `degreeLaw_of_splits`](../MWISTMLST/Upgrade/DegreePolynomial.lean) |
+| Weighted matrix-tree identity on the LP's tree family; nonreal parameters give nonsingular marked Gram matrices | [`weighted_matrix_tree`](../MWISTMLST/Upgrade/WeightedMatrixTree.lean), [`marked_gram_det_ne_zero`](../MWISTMLST/Upgrade/GramPencil.lean) |
+| Real-rooted excess-degree polynomial on every connected positively weighted tree instance with at least two vertices; support-sized degree law | [`excessPGF_splits`, `weightedTreeDegreeLaw`](../MWISTMLST/Upgrade/DegreeRoots.lean), [`bernoulliFactors`](../MWISTMLST/Upgrade/DegreePolynomial.lean) |
+| Tight-set uncrossing, chain blocks and the number of blocks meeting a column restriction, for a monotone submodular rank bound | [`tight_union_inter`, `tight_block`, `restricted_tight_block_count`](../MWISTMLST/Upgrade/TightChain.lean) |
+| Exact bit bound on each parameter of the actual matching passes for a rational step | [`matchingPasses_parameter_bits`](../MWISTMLST/Upgrade/MatchingBits.lean) |
+| Forced/forbidden tree mass as a polynomial determinant coefficient, and conditional expectation with one shared denominator and two queries per edge | [`completionDet_eq`, `conditionalExpectation_det_queries`](../MWISTMLST/Upgrade/CompletionDet.lean) |
 | Support cancellation from a cover by two trees and the first-order comparison | [`coverCancellation`](../MWISTMLST/Upgrade/Support.lean) |
 | AM-GM for Bernoulli failures; sensitivity to mean error; strict final constant | [`hit_le_success`, `hit_lipschitz`, `ratioCertificate`](../MWISTMLST/Upgrade/Internal.lean) |
 | Scalar inequality for **all** positive integer arities and real excess degrees in the stated interval | [`scalarBound`](../MWISTMLST/Upgrade/Guarantee.lean) |
@@ -29,7 +33,7 @@ The hypotheses include a stationary, degree-preserving fractional tree on a
 connected support covered by two spanning trees, a support-sized Bernoulli
 degree law, normalized weights, and the stated tolerance budgets.
 
-[`rounding_of_forest_partition_and_real_roots`](../MWISTMLST/Upgrade/FromInput.lean) derives these inputs for a normalized graph from two explicit hypotheses: a forest partition on each relevant extreme support and real-rootedness for the weighted tree law. The proof chooses the extreme point by compactness and sets the tolerance from the graph size. It does not implement the polynomial-time stationary-point search.
+[`rounding_of_forest_partition`](../MWISTMLST/Upgrade/FromInput.lean) derives these inputs for a normalized graph using only the forest-partition hypothesis on its extreme support. The proof chooses the extreme point by compactness and sets the tolerance from the graph size. It does not implement the polynomial-time stationary-point search.
 
 ### How the scalar certificate works
 
@@ -54,7 +58,7 @@ a false inequality. The generator is not needed to build.
 | Expansion of a triangle or square for every nonempty set of occupied ports | [`triangleExpansion`, `squareExpansion`](../MWISTMLST/Upgrade/LeafGain.lean) |
 | Chain compression preserves the attainable leaf counts; a compressed connected graph with a branching vertex has at most $25\,OPT$ vertices | [`exists_connected_compression`, `lem_mlst_density`](../MWISTMLST/MLST/Compression.lean) |
 | Core identity on an actual spanning tree and its consequence for an optimal tree | [`core_identity`, `opt_core_lower`](../MWISTMLST/Upgrade/CoreCount.lean) |
-| Bottom-up cutting of the auxiliary group tree: preserves every edge label with multiplicity, bounds each emitted piece by $B$ and $16+17(B-1)$, and bounds the number of full pieces | [`GroupTree.cut_spec`, `GroupTree.fullPieceCount`](../MWISTMLST/Upgrade/GroupedCut.lean) |
+| From an actual rooted spanning tree: orient all its edges, group children in batches of 16, build the auxiliary tree, cut connected blocks, preserve every edge with multiplicity, and bound sizes and count | [`rootedGroups_of_tree`](../MWISTMLST/Upgrade/RootedGroups.lean), [`GroupTree.cut_spanning_tree`](../MWISTMLST/Upgrade/AuxiliaryGroups.lean) |
 | Executable subset enumeration returns an optimal tree, including on a singleton | [`mem_enumerateTrees`, `exactLeaves_spec`](../MWISTMLST/Upgrade/ExactLeaves.lean) |
 | Charge for a bad square or triangle given the exchange counts | [`badSquareCharge`, `triangleCharge`](../MWISTMLST/Upgrade/LeafGain.lean) |
 | Two-child price, three-child endpoint quadratics, harmonic bound for all arities at least 16 | [`twoChildPrice`, `ringPrice`, `threeEndpoint`, `largeArity`](../MWISTMLST/Upgrade/Pieces.lean) |
@@ -68,18 +72,14 @@ a false inequality. The generator is not needed to build.
 
 The entries below identify the mathematical source of each hypothesis and the step missing from this repository.
 
-### MWIST: degree decomposition (literature corollary)
-
-For the product-weighted spanning tree of a connected support graph $H$ on at least two vertices, the manuscript's *Vertex Degree Decomposition* lemma follows from the stability result of [Borcea, Brändén and Liggett, §3.4](https://arxiv.org/abs/0707.2340). Set the incident-edge variables to $t$ and the others to $1$. The resulting degree generating polynomial has only nonpositive real roots. It has a factor $t$ because every spanning tree meets the vertex. After removing that factor and normalizing at $t=1$, the remaining factors are Bernoulli generating polynomials. There are at most $\deg_H(v)-1$ of them, and zero-mean terms can be added without changing the law.
-
-The remaining hypothesis is that the actual excess-degree polynomial of each vertex splits over the reals. [`degreeLaw_of_splits`](../MWISTMLST/Upgrade/DegreePolynomial.lean) excludes positive roots using the actual tree weights, pads to the support arity, and proves both identities in `SupportDegreeLaw`. The generic factorization is an identity for every value of the generating variable, not just an equality of means.
+The degree-decomposition entry is now verified rather than assumed. The proof above uses a weighted determinant directly, not a formalization of the full multivariate stability theorem of [Borcea, Brändén and Liggett](https://arxiv.org/abs/0707.2340). See the [vendored source and license](../MWISTMLST/Vendor/README.md) for the incidence-minor results used by the determinant proof.
 
 ### MWIST: two-tree cover (manuscript lemma + classical theorem)
 
 1. **Manuscript step.** For an extreme point of the degree-preserving slice of the spanning-tree polytope, the *Support sparsity* lemma proves that its positive support $H$ satisfies $|E_H(U)|\le 2(|U|-1)$ for every vertex set $U$ of size at least two. This is not a property of arbitrary connected supports.
 2. **Classical step.** By [Nash-Williams, *Decomposition of Finite Graphs Into Forests* (1964)](https://doi.org/10.1112/jlms/s1-39.1.12), this inequality allows the edges of $H$ to be partitioned into two forests. Since $H$ is connected, each forest extends to a spanning tree of $H$. The two trees cover every support edge; they need not be edge-disjoint.
 
-The manuscript uses the sparsity bound directly in *Weighted Cancellation* via Kruskal's algorithm. Lean now verifies extension of the two forests to covering trees and cancellation from those trees. The rank count proving sparsity and the use of Nash-Williams to produce the two forests remain unformalized.
+Lean verifies the tight-chain block count, extension of the two forests to covering trees, and cancellation from those trees. It does not yet derive the independent-column count on the actual extreme slice, or invoke a checked forest-partition theorem on that support.
 
 ### MLST: candidate-tree estimates (manuscript-specific)
 
@@ -88,11 +88,11 @@ The [`largeCase` hypothesis](../MWISTMLST/Upgrade/Candidates.lean) requires the 
 | Step not yet formalized | Source and scope |
 | --- | --- |
 | Reduction and lifting | Degree-two chain compression and its leaf-density bound are verified. The manuscript also uses the diamond and blossom reductions of [Bonsma and Zickfeld](https://arxiv.org/abs/0707.2760); these and the lift through the combined reductions remain to be verified. |
-| Grouped pieces, branching and four-arm stars | The cut on a supplied auxiliary tree is verified. Building that tree from every rooted comparison tree, proving that the pieces induce an admissible cover, the full strengthened scoring bounds and four-arm-star forcing are not yet verified. The old local-scoring proof imposed an extra condition: a covered neighbor of the global root had to choose that root as parent. The revised piece definition does not impose this condition. |
+| Grouped pieces, branching and four-arm stars | The auxiliary tree is constructed from an actual rooted spanning tree. The connected cut, edge multiplicities, residual and size/count bounds are verified on simple graphs. Translation to all rooted LP piece constraints and scores, including labeled parallel-edge quotients, the full strengthened scoring bounds and four-arm-star forcing remain unverified. The old local-scoring proof imposed an extra condition on covered neighbors of the global root that the revised piece definition does not impose. |
 | Short cycles, repair and ports | The manuscript's *Repair and port witnesses* and *Port comparison* lemmas relate exchanges in the labeled quotient to the candidate trees. Lean checks the local port cases and charge arithmetic, not that graph-level comparison. |
 | High-girth candidate | [Mafuta, Mukwembi, Munyira and Rodrigues](https://doi.org/10.4134/BKMS.b210738) give a leaf bound for graphs of minimum degree at least three and girth at least five. Constructing a graph to which that bound applies and transferring the bound back to a candidate are the manuscript's *High-Girth Completion* argument. |
 
-**Algorithmic scope.** For MWIST the existential proof of stationarity and extremality is not the manuscript's polynomial-time construction. Bit complexity and the complete implementation remain unverified. For MLST the small-instance enumeration is executable and proved exact; large-instance candidate generation and the end-to-end time bound remain unverified.
+**Algorithmic scope.** The matching parameters have a proved linear-in-rounds bit bound, and conditioning has a proved determinant query formula. This is not a bit-cost analysis of the determinant algorithm or an implementation of stationary/extreme-point search. For MLST the small-instance enumeration is executable and proved exact; large-instance candidate generation and the end-to-end time bound remain unverified.
 
 ## Reproduce
 
