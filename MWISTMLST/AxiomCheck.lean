@@ -9,6 +9,11 @@ public import MWISTMLST.Upgrade.TightChain
 public import MWISTMLST.Upgrade.ForceForest
 public import MWISTMLST.Upgrade.OrderRepair
 public import MWISTMLST.Upgrade.ExpandTree
+public import MWISTMLST.Upgrade.PieceOpt
+public import MWISTMLST.Upgrade.TwoClaims
+public import MWISTMLST.Upgrade.ColumnOrder
+public import MWISTMLST.Upgrade.OrdinaryScores
+public import MWISTMLST.Upgrade.HarmonicTree
 public import MWISTMLST.Upgrade.ExactLeaves
 public import MWISTMLST.MLST.Compression
 import Lean.Util.CollectAxioms
@@ -47,6 +52,21 @@ run_cmd do
       ``MWISTMLST.Upgrade.Leaf.forceDisjointStars,
       ``MWISTMLST.Upgrade.Leaf.forceFourArms_on_optimum,
       ``MWISTMLST.Upgrade.Leaf.PieceOrder.ofCover,
+      ``MWISTMLST.Upgrade.Leaf.GroupTree.routedPartition,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.comparisonCover,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.attained_opt_comparison,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.first_probability,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.two_stage,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.assigned_mean,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.mark_mean,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.within_lower,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.column_large,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.column_two,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.high_mass_score,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.medium_harmonic,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.attainable_repair,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.net_harmonic,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.optimal_lp_and_tree,
       ``MWISTMLST.Upgrade.Leaf.PieceOrder.repair,
       ``MWISTMLST.Upgrade.Leaf.PieceOrder.gateScore_le,
       ``MWISTMLST.Upgrade.Leaf.PieceOrder.scoredCandidate,

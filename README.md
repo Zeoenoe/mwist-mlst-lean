@@ -11,7 +11,9 @@ lists the verified lemmas, their hypotheses, and the parts of the paper not yet 
 
 The [grouped cut](MWISTMLST/Upgrade/AuxiliaryGroups.lean) starts from an actual rooted spanning tree and partitions its edges into connected blocks with checked size and count bounds. It does not assume an auxiliary tree as input. Neither polynomial-time algorithm is yet verified end to end for arbitrary input graphs.
 
-**MLST repair and lifting.** For an ordered cover, Lean [checks the first-parent choices and the candidate's leaf bound](MWISTMLST/Upgrade/OrderRepair.lean). Given a forest spanning the individual contraction blocks, the [lifting theorem](MWISTMLST/Upgrade/ExpandTree.lean) produces a tree of the original graph, retains the physical edges of surviving witnesses, and counts surplus on that same tree. The strengthened expected score and its comparison with the optimum are still conditional in the large-branch guarantee.
+**MLST: from the graph to the ordinary LP.** For every connected simple graph on at least three vertices, [`attained_opt_comparison`](MWISTMLST/Upgrade/PieceOpt.lean) gives a root and an attained ordinary LP optimum, bounded below by an actual maximum-leaf tree. The [finite weighted order](MWISTMLST/Upgrade/PieceRace.lean) now yields exact first-claim and two-stage probabilities, [within-piece expected surplus](MWISTMLST/Upgrade/PieceHarmonic.lean), and a [two-child witness bound](MWISTMLST/Upgrade/TwoClaims.lean). A [full order of the positive LP columns](MWISTMLST/Upgrade/ColumnOrder.lean) gives a repaired tree of the input graph. These statements do not yet give the strengthened expected score at every vertex, the short-cycle comparison on the quotient, or the improved ratio for an arbitrary input graph.
+
+For the same maximizing LP vector, [`optimal_lp_and_tree`](MWISTMLST/Upgrade/HarmonicTree.lean) also certifies the **net within-piece score on an actual output tree**. This score omits cross-piece bonuses and cannot be replaced by the ordinary LP objective.
 
 ## 没有形式化的已有定理
 
