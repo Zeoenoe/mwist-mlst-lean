@@ -60,10 +60,13 @@ private theorem center_comparison {D : Finset (Col V)} {r v : V} {B k : ℕ} {y 
 
 /-- Both center objectives are compared on the very same grouped
 decomposition; all excess over the ordinary baseline is explicit. -/
-theorem mixed_comparison {T : Finset (Sym2 V)} (ht : T ∈ trees G)
+theorem mixed_moments {T : Finset (Sym2 V)} (ht : T ∈ trees G)
     (hn : 2 ≤ Fintype.card V) {r : V} (hr : 2 ≤ degree T r) {B : ℕ} (hB : 0 < B)
     (rule : CenterRule) (C : Finset V) (many : rule = .minusOne → ∀ v ∈ C, 2 ≤ degree T v) :
     ∃ y, Feasible (columns G r B) r B y ∧
+      (∀ v, let k := degree T v - if v = r then 0 else 1
+            total (columns G r B) y (fun c => fan c v) = k ∧
+            ((k-1:ℕ):ℝ) ≤ total (columns G r B) y (fun c => credit 1 (fan c v))) ∧
       (2/3 : ℝ)*(leaves T).card + 2/9 - 2*(T.card : ℝ)/B +
         ∑ v ∈ C, increment rule (degree T v - if v = r then 0 else 1)
         ≤ mixed G r B rule C y := by
@@ -110,11 +113,21 @@ theorem mixed_comparison {T : Finset (Sym2 V)} (ht : T ∈ trees G)
   have filter : univ.filter (fun v => v ∈ C) = C := by ext; simp
   rw [filter,sum_add_distrib,← mul_sum,← sum_div,sum_sub_distrib,sum_const,card_univ,
     nsmul_eq_mul,mul_one] at group
-  refine ⟨y,feas,?_⟩
+  refine ⟨y,feas,fun v => ⟨exactK v,localBd v 1⟩,?_⟩
   change _ + (∑ v ∈ C, increment rule (k v)) ≤
     1 - 2 * total D y (away r) + ∑ v, modified rule C D v y
   rw [show 2*(T.card:ℝ)/B = 2*((T.card:ℝ)/B) by ring]
   linarith only [group,first,second,cost,nc]
+
+theorem mixed_comparison {T : Finset (Sym2 V)} (ht : T ∈ trees G)
+    (hn : 2 ≤ Fintype.card V) {r : V} (hr : 2 ≤ degree T r) {B : ℕ} (hB : 0 < B)
+    (rule : CenterRule) (C : Finset V) (many : rule = .minusOne → ∀ v ∈ C, 2 ≤ degree T v) :
+    ∃ y, Feasible (columns G r B) r B y ∧
+      (2/3 : ℝ)*(leaves T).card + 2/9 - 2*(T.card : ℝ)/B +
+        ∑ v ∈ C, increment rule (degree T v - if v = r then 0 else 1)
+        ≤ mixed G r B rule C y := by
+  obtain ⟨y,fy,_,bound⟩ := mixed_moments ht hn hr hB rule C many
+  exact ⟨y,fy,bound⟩
 
 end
 end MWISTMLST.Upgrade.Leaf.PieceLP

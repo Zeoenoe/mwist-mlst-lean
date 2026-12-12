@@ -106,7 +106,7 @@ a false inequality. The generator is not needed to build.
 | All arities, the full expected score including repair, and comparison against an optimal graph tree | [ScoreTheorem](../MWISTMLST/Upgrade/ScoreTheorem.lean) |
 | Core-only and two modified center LPs, with a fixed family for all comparison trees | [LowScore](../MWISTMLST/Upgrade/LowScore.lean), [MixedScore](../MWISTMLST/Upgrade/MixedScore.lean), [MixedComparison](../MWISTMLST/Upgrade/MixedComparison.lean), [RootRuns](../MWISTMLST/Upgrade/RootRuns.lean) |
 | First edges to forced star forests, bounds on their number and assigned neighbors | [StarGains](../MWISTMLST/Upgrade/StarGains.lean), [StarSystem](../MWISTMLST/Upgrade/StarSystem.lean) |
-| Extra price on cubic nonroot vertices, optimization of that LP and repair on its input graph | [CyclePrice](../MWISTMLST/Upgrade/CyclePrice.lean), [PricedLP](../MWISTMLST/Upgrade/PricedLP.lean) |
+| Extra price on cubic nonroot vertices, optimization, repair and comparison with every internally rooted tree on the same graph | [CyclePrice](../MWISTMLST/Upgrade/CyclePrice.lean), [PricedLP](../MWISTMLST/Upgrade/PricedLP.lean), [PriceComparison](../MWISTMLST/Upgrade/PriceComparison.lean) |
 | Cycle accounting for a common set of exchange records; summation of component bounds and deficits | [CycleLedger](../MWISTMLST/Upgrade/CycleLedger.lean), [Completion](../MWISTMLST/Upgrade/Completion.lean) |
 | Derive the scalar gain data from the remaining structural inputs and apply the executable selector | [ReducedProof](../MWISTMLST/Upgrade/ReducedProof.lean) |
 
@@ -137,6 +137,8 @@ For any fixed order with $Z$ marks, the ordinary tree has at least $1+U-2Z$ leav
 ## Manuscript-specific steps
 
 The earlier generic selector accepts a scalar `GainData` hypothesis. [`select_reduced`](../MWISTMLST/Upgrade/ReducedProof.lean) instead derives all its fields from `ReducedInputs`. In particular, neither the expected ordinary score nor the five low-leaf, excess, degree-two, star and neighbor bounds are premises. The remaining inputs are **not** known theorems being imported as axioms. They are explicit conditions on the large branch.
+
+[`PriceInstance.bound`](../MWISTMLST/Upgrade/CycleLedger.lean) derives the short-cycle price inequality from the grouped comparison on the core, counting degree-two and degree-three vertices in disjoint sets of cubic vertices. The caller supplies the core comparison tree, the sets and their counts, the optimizing LP run, and the repair and lifting data. The separate contracted candidate still needs a port comparison.
 
 | Step not yet formalized | Source and scope |
 | --- | --- |

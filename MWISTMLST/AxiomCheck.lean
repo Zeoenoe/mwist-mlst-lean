@@ -16,7 +16,7 @@ public import MWISTMLST.Upgrade.OrdinaryScores
 public import MWISTMLST.Upgrade.HarmonicTree
 public import MWISTMLST.Upgrade.ExactLeaves
 public import MWISTMLST.Upgrade.ReducedProof
-public import MWISTMLST.Upgrade.PricedLP
+public import MWISTMLST.Upgrade.PriceComparison
 public import MWISTMLST.MLST.Compression
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
@@ -88,6 +88,11 @@ run_cmd do
       ``MWISTMLST.Upgrade.Leaf.PieceLP.graph_lp_gain,
       ``MWISTMLST.Upgrade.Leaf.PieceLP.cycle_local,
       ``MWISTMLST.Upgrade.Leaf.PieceLP.priced_run,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.mixed_moments,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.cubic_mass,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.priced_comparison,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.priced_dominates,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.PriceInstance.bound,
       ``MWISTMLST.Upgrade.Leaf.PieceLP.core_comparison,
       ``MWISTMLST.Upgrade.Leaf.PieceLP.mixed_comparison,
       ``MWISTMLST.Upgrade.Leaf.PieceLP.portfolio_exists,
