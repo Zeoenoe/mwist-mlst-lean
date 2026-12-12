@@ -25,15 +25,33 @@ for this version.
 | Feasible degree range; edge marginal errors imply an excess-degree error bound | [`excessBox`, `matchedExcess`](../MWISTMLST/Upgrade/Matched.lean) |
 | Marginal fitting and deterministic rounding on a supplied support | [`roundMatched_guarantee`](../MWISTMLST/Upgrade/Matched.lean) |
 
-The last theorem constructs the parameters using `matchTreeMarginals` and the
-output using `mwistDerand`. It proves that this output belongs to the **input**
-graph's spanning trees and has weight at least 7/10 of that graph's integer
-optimum. The graph used for fitting and sampling can be a proper subgraph.
-The hypotheses include a stationary, degree-preserving fractional tree on a
-connected support covered by two spanning trees, a support-sized Bernoulli
-degree law, normalized weights, and the stated tolerance budgets.
+### Input-level MWIST guarantee
 
-[`rounding_of_forest_partition`](../MWISTMLST/Upgrade/FromInput.lean) derives these inputs for a normalized graph using only the forest-partition hypothesis on its extreme support. The proof chooses the extreme point by compactness and sets the tolerance from the graph size. It does not implement the polynomial-time stationary-point search.
+[`mwist_seven_tenths`](../MWISTMLST/Upgrade/InputGuarantee.lean) proves that
+for any finite connected simple graph and any nonnegative real vertex weights,
+`mwistTree` returns a spanning tree of that graph with internal weight at least
+$7/10$ of its integer optimum. It does not assume a sparse support, a forest
+partition, or a degree law. Selection of the stationary and extreme points
+uses compactness and classical choice; this is a correctness result, not an
+executable polynomial-time solver.
+
+| Step | Checked construction or argument |
+| --- | --- |
+| B1. Restrict the tight rows to an edge set $J$ | [Tight intervals](../MWISTMLST/Upgrade/TightRows.lean) give at most $r(J)$ block equations whose common kernel kills every restricted tight row. |
+| B2. Column independence | [`extreme_column_kernel`](../MWISTMLST/Upgrade/ExtremeKernel.lean) proves that a nonzero kernel direction would give two feasible perturbations with the extreme point as their midpoint. |
+| B3. Count support edges | [`restricted_column_count`, `support_sparsity`, `support_rank`](../MWISTMLST/Upgrade/SupportCount.lean) omit one redundant degree row. For edges within a nonempty $U$, $\lvert J\rvert+1\le r(J)+\lvert U\rvert$. Applying the induced bound per component gives $\lvert J\rvert\le 2r(J)$ for every support edge set. |
+| B4. Weighted cancellation | [`sparse_cancellation` and `round_extreme`](../MWISTMLST/Upgrade/SparseRounding.lean) use greedy comparison for the half-vector. Support leaves are handled separately. The proof works for any admissible approximate stationary point and any extreme point of its degree slice. |
+| B5. General weights | [`normalizedWeight_spec`, `rescale_internal`, `rescale_opt`](../MWISTMLST/Upgrade/InputGuarantee.lean) relate the normalized run to the original graph. For at most two vertices or zero eligible mass, any spanning tree suffices. |
+| B6. Input theorem | [`normalizedRun_spec`, `mwist_seven_tenths`](../MWISTMLST/Upgrade/InputGuarantee.lean) specialize the general estimate with the graph-size tolerance, fit the marginals and apply conditional expectations. |
+
+### MWIST literature and proof dependencies
+
+| Reference | Status in the input-level proof |
+| --- | --- |
+| A1. [Edmonds (1971)](https://doi.org/10.1007/BF01584082), matroid rank inequalities | **Proved for graphs.** [GraphicRank](../MWISTMLST/Upgrade/GraphicRank.lean) gives the inequalities and total rank; [RankGreedy](../MWISTMLST/Upgrade/RankGreedy.lean) proves the converse by greedy comparison and separation. Coordinates off the graph are zero. |
+| A2. [Goemans (2006), Thms. 5–6](https://math.mit.edu/~goemans/PAPERS/bmst-focs06.pdf#page=4), sparse extreme supports | **Required bound proved directly.** For the degree-preserving slice we prove $\lvert E_H(U)\rvert\le 2(\lvert U\rvert-1)$ for nonempty $U$. We neither assume nor claim to formalize the stronger bound in that paper. |
+| A3. [Nash-Williams (1964)](https://doi.org/10.1112/jlms/s1-39.1.12), forest decomposition | **Not required.** The earlier [two-forest route](../MWISTMLST/Upgrade/FromInput.lean) is conditional. The input theorem instead compares the half-vector with one spanning tree, without invoking the decomposition. |
+| A4. [Grötschel, Lovász and Schrijver, Ch. 6](https://doi.org/10.1007/978-3-642-78240-4), optimization over rational polyhedra | **Complexity only.** The polynomial-time optimization and complete bit-cost analysis are outside the Lean correctness theorem. This is not a Lean axiom. |
 
 The degree law is **already checked** by a weighted determinant proof. The
 alternative route uses spanning-tree stability from [Borcea, Brändén &
@@ -112,8 +130,6 @@ For any fixed order with $Z$ marks, the ordinary tree has at least $1+U-2Z$ leav
 
 | Published input | Where it applies |
 | --- | --- |
-| [Goemans, *Minimum Bounded Degree Spanning Trees* (FOCS 2006), Thm. 6](https://math.mit.edu/~goemans/PAPERS/bmst-focs06.pdf#page=4) | For a basic feasible point of the degree-bounded tree relaxation, the support satisfies $\lvert E_H(U)\rvert\le 2\lvert U\rvert-3$ for $\lvert U\rvert\ge2$. In the degree-preserving slice, use upper bounds $\mu_v$: their sum is $2(n-1)$, exactly the sum of the fractional degrees, so all are tight. The rank argument uses the tight constraint rows, not integrality of their right-hand sides. Lean checks tight-chain counting, not this full rank argument. |
-| [Nash-Williams, *Decomposition of Finite Graphs Into Forests* (1964)](https://doi.org/10.1112/jlms/s1-39.1.12) | The weaker bound $\lvert E_H(U)\rvert\le2(\lvert U\rvert-1)$ suffices to partition the edges into two forests. Goemans explicitly makes this deduction after Thm. 7. Extending these forests to two covering trees of a connected support **is** kernel-checked. |
 | [Bonsma & Zickfeld, Fig. 25 and Lemma 7](https://arxiv.org/pdf/0707.2760#page=20) | For their two-terminal diamond/blossom rules F1/F2, $(G,k)$ is a yes-instance exactly when $(G',k-1)$ is. This concerns those two local reductions, not the entire preprocessing and lifting sequence in this manuscript. |
 | [Bonsma & Zickfeld, Thm. 1](https://arxiv.org/pdf/0707.2760#page=2) | For a connected simple graph on at least two vertices without a 2-necklace or 2-blossom, there are at least $(N+4)/3$ leaves, where $N$ counts vertices of degree at least three. The original bound is stronger when the minimum degree is at most two. The manuscript must establish the exclusions on the reduced graph. |
 | [Mafuta, Mukwembi, Munyira & Rodrigues (2025), Thm. 1](https://doi.org/10.4134/BKMS.b210738) | A connected simple graph on $N$ vertices with minimum degree at least three and girth at least five has a spanning tree with at least $(2N+4)/5$ leaves. It applies to the completed graph **after** those hypotheses are established, not directly to the input graph. |
@@ -137,6 +153,7 @@ The earlier generic selector accepts a scalar `GainData` hypothesis. [`select_re
 lake exe cache get
 lake build
 lake env lean MWISTMLST/AxiomCheck.lean
+lake env lean MWISTMLST/MWISTAudit.lean
 ```
 
 The audit checks transitive Lean axiom dependencies, allowing only
