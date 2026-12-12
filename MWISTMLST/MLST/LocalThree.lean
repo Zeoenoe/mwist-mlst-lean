@@ -19,9 +19,9 @@ theorem local_cauchy (x y p q : ℝ) (hx : 0 < x) (hy : 0 < y) :
   exact sub_nonneg.mp (he ▸ div_nonneg (sq_nonneg _) (mul_pos hx hy).le)
 
 /-- Large-overlap case for three children. -/
-theorem local_three_large {a b d ν : ℝ} (hd : 0 < d) (hd1 : d ≤ 1) (ha : 0 ≤ a)
+theorem local_three_large_sharp {a b d ν : ℝ} (hd : 0 < d) (hd1 : d ≤ 1) (ha : 0 ≤ a)
     (had : a ≤ d) (_hab : a ≤ b) (hb : b ≤ 1) (half : 1 / 2 ≤ b)
-    (hscore : localP3 a b + (d - a) / (2 + d - a) ≤ ν) : 5 / 3 ≤ ν + 1 / (9 * d) := by
+    (hscore : localP3 a b + (d - a) / (2 + d - a) ≤ ν) : 5 / 3 + 1/1800 ≤ ν + 1 / (9 * d) := by
   have hA : 0 < 2-a := by linarith
   have hB : 0 < 2-b := by linarith
   have hC : 0 < 3-a-b := by linarith
@@ -44,17 +44,25 @@ theorem local_three_large {a b d ν : ℝ} (hd : 0 < d) (hd1 : d ≤ 1) (ha : 0 
     congr 1 <;> nlinarith
   have eq2 : (1/3:ℝ)^2/d = 1/(9*d) := by field_simp; ring
   rw [eq1,eq2] at hcw
-  have leftover : 1/(5/2-a) ≤ (2-(Real.sqrt 2-1/3)^2)/(2-a) := by
-    apply (div_le_div_iff₀ hD hA).mpr
-    have low : (4/5:ℝ) ≤ 2-(Real.sqrt 2-1/3)^2 := by nlinarith
-    have := mul_le_mul_of_nonneg_right low hD.le
-    linarith
+  have leftover : 1/(5/2-a) + 1/1800 ≤ (2-(Real.sqrt 2-1/3)^2)/(2-a) := by
+    have part : 1/(5/2-a) ≤ (4/5)/(2-a) := (div_le_div_iff₀ hD hA).mpr (by linarith)
+    have extra : (1:ℝ)/1800 ≤ (1/100)/(2-a) := (le_div_iff₀ hA).mpr (by linarith)
+    refine (add_le_add part extra).trans ?_
+    rw [← add_div]
+    apply div_le_div_of_nonneg_right _ hA.le
+    have low : 7/5 ≤ Real.sqrt 2 := by nlinarith
+    nlinarith
   have single : (d-a)/(2+d-a) = 1-2/(2+d-a) := by
     field_simp [show 2+d-a ≠ 0 by linarith]; ring
   rw [single] at hscore
   unfold localP3 at hscore
   rw [sub_div] at leftover
   linarith
+
+theorem local_three_large {a b d ν : ℝ} (hd : 0 < d) (hd1 : d ≤ 1) (ha : 0 ≤ a)
+    (had : a ≤ d) (_hab : a ≤ b) (hb : b ≤ 1) (half : 1 / 2 ≤ b)
+    (hscore : localP3 a b + (d - a) / (2 + d - a) ≤ ν) : 5 / 3 ≤ ν + 1 / (9 * d) := by
+  linarith only [local_three_large_sharp hd hd1 ha had _hab hb half hscore]
 
 /-- The reciprocal expansions in the three-child one-miss estimate. -/
 theorem local_I3 {a s : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1 / 2) (hb : 2 * a + s ≤ 5 / 4) :
@@ -149,10 +157,11 @@ private theorem endpoint3 {a d : ℝ} (hd : 0 < d) (hd1 : d ≤ 1) (ha : 0 ≤ a
       hr/1296
 
 /-- Small-overlap case for three children, with unaveraged one-miss masses. -/
-theorem local_three_small {a d ν : ℝ} {t : Fin 3 → ℝ} (hd : 0 < d) (hd1 : d ≤ 1)
+theorem local_three_small_estimate {a d ν : ℝ} {t : Fin 3 → ℝ} (hd : 0 < d) (hd1 : d ≤ 1)
     (ha : 0 ≤ a) (ht : ∀ i, 0 ≤ t i) (hsum : a + ∑ i, t i ≤ d)
     (hpair : 3 * a + ∑ i, t i ≤ 3 / 2)
-    (hscore : localWithin3 a t + localCross3 a d t ≤ ν) : 5/3 ≤ ν + 1/(9*d) := by
+    (hscore : localWithin3 a t + localCross3 a d t ≤ ν) :
+      7/6+25*d/36-d^2/4+(7*d-3)*a/24-2*(d/18-1/12)^2 ≤ ν := by
   let s := ∑ i, t i
   let R := d-a-s
   have s0 : 0 ≤ s := sum_nonneg fun i _ => ht i
@@ -184,7 +193,6 @@ theorem local_three_small {a d ν : ℝ} {t : Fin 3 → ℝ} (hd : 0 < d) (hd1 :
   have i3 := local_I3 ha hA hB
   have a3 := mul_le_mul_of_nonneg_left (local_A3 ha hA hR) s0
   have t3 := mul_le_mul_of_nonneg_left (local_T3 ha hA hd hd1) hR
-  have endpoints := endpoint3 hd hd1 ha (by linarith : a ≤ d)
   change _ ≤ s*A at a3
   change (∑ i, 1/(2-a-t i)) - 1/(3-2*a-s) + ((∑ i, t i/(2+R+t i)) +
     R*(2/(2-a+d)-2/(3*(5/2+d-2*a)))) ≤ ν at hscore
@@ -196,7 +204,14 @@ theorem local_three_small {a d ν : ℝ} {t : Fin 3 → ℝ} (hd : 0 < d) (hd1 :
     linear_combination hscore + sum + i3 + a3 + t3
   have ease : 7/6+25*d/36-d^2/4+(7*d-3)*a/24-2*(d/18-1/12)^2 ≤ ν := by
     nlinarith only [coll,sq,sq_nonneg a,mul_nonneg ha s0,sq_nonneg s]
-  linarith only [ease,endpoints]
+  exact ease
+
+theorem local_three_small {a d ν : ℝ} {t : Fin 3 → ℝ} (hd : 0 < d) (hd1 : d ≤ 1)
+    (ha : 0 ≤ a) (ht : ∀ i, 0 ≤ t i) (hsum : a + ∑ i, t i ≤ d)
+    (hpair : 3 * a + ∑ i, t i ≤ 3 / 2)
+    (hscore : localWithin3 a t + localCross3 a d t ≤ ν) : 5/3 ≤ ν + 1/(9*d) := by
+  have had : a ≤ d := (le_add_of_nonneg_right (sum_nonneg fun i _ => ht i)).trans hsum
+  linarith only [local_three_small_estimate hd hd1 ha ht hsum hpair hscore,endpoint3 hd hd1 ha had]
 
 end
 end MWISTMLST.MLST

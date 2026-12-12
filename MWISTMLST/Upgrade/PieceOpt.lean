@@ -23,15 +23,18 @@ theorem mass_le_one {r : V} {B : ℕ} {y : Col V → ℝ}
     split <;> simp [feas.pos j hj]
   simpa [h] using single_le_sum pos hc
 
-theorem exists_ordinary_max {r : V} {B : ℕ} {y₀ : Col V → ℝ}
-    (init : Feasible (columns G r B) r B y₀) :
+theorem exists_piece_max {r : V} {B : ℕ} {y₀ : Col V → ℝ}
+    (init : Feasible (columns G r B) r B y₀)
+    (score : (Col V → ℝ) → ℝ) (cont : Continuous score)
+    (depends : ∀ y p, (∀ f, total (columns G r B) p f = total (columns G r B) y f) →
+      score y = score p) :
     let D := columns G r B
-    ∃ y, Feasible D r B y ∧ ∀ y', Feasible D r B y' → ordinary r D y' ≤ ordinary r D y := by
+    ∃ y, Feasible D r B y ∧ ∀ y', Feasible D r B y' → score y' ≤ score y := by
   classical
   intro D
   let P := Set.Icc (0 : Col V → ℝ) 1 ∩ {y | Feasible D r B y}
   have proj (y : Col V → ℝ) (hy : Feasible D r B y) :
-      ∃ p ∈ P, ordinary r D y = ordinary r D p := by
+      ∃ p ∈ P, score y = score p := by
     let p := fun c => if c ∈ D then y c else 0
     have eq (f : Col V → ℝ) : total D p f = total D y f := by
       exact sum_congr rfl fun c hc => by simp [p,hc]
@@ -43,7 +46,7 @@ theorem exists_ordinary_max {r : V} {B : ℕ} {y₀ : Col V → ℝ}
     · simpa [p,hc] using hy.pos c hc
     · rw [eq]; exact hy.cover v hv
     · rw [eq]; exact hy.budget
-    · unfold ordinary; simp_rw [eq]
+    · exact depends y p eq
   have continuousT (f : Col V → ℝ) : Continuous (fun y => total D y f) := by
     unfold total; fun_prop
   have closed : IsClosed {y | Feasible D r B y} := by
@@ -62,10 +65,18 @@ theorem exists_ordinary_max {r : V} {B : ℕ} {y₀ : Col V → ℝ}
   obtain ⟨p,hp,_⟩ := proj y₀ init
   have compactP : IsCompact P := isCompact_Icc.inter_right closed
   obtain ⟨best,hbest,max⟩ := compactP.exists_isMaxOn ⟨p,hp⟩
-    (f := ordinary r D) (by unfold ordinary total; fun_prop)
+    (f := score) cont.continuousOn
   refine ⟨best,hbest.2,fun y hy => ?_⟩
   obtain ⟨q,hq,eq⟩ := proj y hy
   exact eq.le.trans (max hq)
+
+theorem exists_ordinary_max {r : V} {B : ℕ} {y₀ : Col V → ℝ}
+    (init : Feasible (columns G r B) r B y₀) :
+    let D := columns G r B
+    ∃ y, Feasible D r B y ∧ ∀ y', Feasible D r B y' → ordinary r D y' ≤ ordinary r D y := by
+  refine exists_piece_max init (ordinary r (columns G r B)) ?_ ?_
+  · unfold ordinary total; fun_prop
+  · intro y p eq; unfold ordinary; simp_rw [eq]
 
 /-- No supplied LP solution or comparison tree: some root of the input
 graph has an attained ordinary LP optimum of at least the stated value. -/

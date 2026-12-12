@@ -55,18 +55,22 @@ private theorem surplusSum {α : Type*} (s : Finset α) (m : α → ℕ) :
   | empty => simp
   | insert a s h ih => simp only [sum_insert h]; omega
 
-/-- Turn the harmonic net payoff into leaves using the first covers and
-marks of the very same permutation in both the race and the repair. -/
-theorem harmonic_tree {r : V} {B : ℕ} {y : Col V → ℝ} (conn : G.Connected)
-    (hn : 2 ≤ Fintype.card V) (feas : Feasible (columns G r B) r B y) :
-    let D := columns G r B; let S := support D y
-    ∃ T ∈ trees G,
-      1 + (∑ v : V, ∑ c ∈ S, y c*((fan c v : ℝ)-harmonic (fan c v))) -
-        2*total D y (away r) ≤ (leaves T).card := by
+def realizedBranching (S : Finset (Col V)) (v : V) (l : List (Col V)) :=
+  (((∑ c ∈ S, (winners (fun e : V × V => covers S e.1) c
+    (c.2.filter fun e => e.2 = v) l).card)-1 : ℕ) : ℝ)
+
+/-- Realize any payoff bounded by full branching minus the mark penalty.
+The first-cover injection is independent of the particular witnesses. -/
+theorem repair_payoff {r : V} {B : ℕ} {y : Col V → ℝ} (conn : G.Connected)
+    (hn : 2 ≤ Fintype.card V) (feas : Feasible (columns G r B) r B y)
+    (pay : List (Col V) → ℝ)
+    (bound : let S := support (columns G r B) y
+             ∀ l, pay l ≤ 1 + (∑ v, realizedBranching S v l) -
+               2 * ∑ v ∈ ({r}ᶜ : Finset V), mark S v l) :
+    ∃ T ∈ trees G, mean y (support (columns G r B) y) pay ≤ (leaves T).card := by
   classical
-  intro D S
+  let S := support (columns G r B) y
   let O := ({r}ᶜ : Finset V)
-  let pay := fun l => 1 + withinScore S l - 2*∑ v ∈ O, mark S v l
   obtain ⟨l,_,full,mean_le,o,root,cov,parent,T,ht,_,repair⟩ := attainable_repair hn conn feas pay
   change l.toFinset = S at full
   have listed (k : Fin l.length) : l.get k ∈ S := by rw [← full]; exact List.mem_toFinset.mpr (List.get_mem ..)
@@ -88,8 +92,7 @@ theorem harmonic_tree {r : V} {B : ℕ} {y : Col V → ℝ} (conn : G.Connected)
     have same := leg.2.2.2.1 _ _ _ ep edge
     refine ⟨mem_filter.mpr ⟨by simpa [O] using nr,?_⟩,eq,parEq⟩
     exact same.trans parEq
-  have per (v : V) : (∑ c ∈ S, ((win v c).card-1)) ≤ (o.children v).card-1 := by
-    apply (surplusSum S (fun c => (win v c).card)).trans
+  have per (v : V) : (∑ c ∈ S, (win v c).card)-1 ≤ (o.children v).card-1 := by
     apply Nat.sub_le_sub_right
     rw [← card_sigma]
     apply card_le_card_of_injOn (fun a => a.2.1)
@@ -105,8 +108,8 @@ theorem harmonic_tree {r : V} {B : ℕ} {y : Col V → ℝ} (conn : G.Connected)
       subst c
       cases Prod.ext eq (ev.trans fv.symm)
       rfl
-  have wBound : withinScore S l ≤ ((∑ v, ((o.children v).card-1) : ℕ) : ℝ) := by
-    unfold withinScore
+  have wBound : (∑ v, realizedBranching S v l) ≤ ((∑ v, ((o.children v).card-1) : ℕ) : ℝ) := by
+    unfold realizedBranching
     exact_mod_cast (sum_le_sum (s := univ) (fun v _ => per v))
   have markBound (v) (hv : v ∈ O) :
       (if v ∈ o.marks then (1:ℝ) else 0) ≤ mark S v l := by
@@ -139,9 +142,27 @@ theorem harmonic_tree {r : V} {B : ℕ} {y : Col V → ℝ} (conn : G.Connected)
     simpa only [sum_boole,eq] using hs
   have rr : (1:ℝ)+((∑ v, ((o.children v).card-1) : ℕ):ℝ) ≤
       (leaves T).card + 2*(o.marks.card : ℝ) := by exact_mod_cast repair
-  refine ⟨T,ht,(net_harmonic feas).trans (mean_le.trans ?_)⟩
-  change 1+withinScore S l-2*∑ v ∈ O,mark S v l ≤ _
+  refine ⟨T,ht,mean_le.trans ((bound l).trans ?_)⟩
+  change 1+(∑ v, realizedBranching S v l)-2*∑ v ∈ O,mark S v l ≤ _
   linarith only [rr,wBound,marks]
+
+theorem harmonic_tree {r : V} {B : ℕ} {y : Col V → ℝ} (conn : G.Connected)
+    (hn : 2 ≤ Fintype.card V) (feas : Feasible (columns G r B) r B y) :
+    let D := columns G r B; let S := support D y
+    ∃ T ∈ trees G,
+      1 + (∑ v : V, ∑ c ∈ S, y c*((fan c v : ℝ)-harmonic (fan c v))) -
+        2*total D y (away r) ≤ (leaves T).card := by
+  intro D S
+  let pay := fun l => 1 + withinScore S l - 2*∑ v ∈ ({r}ᶜ : Finset V), mark S v l
+  have h (l) : withinScore S l ≤ ∑ v, realizedBranching S v l := by
+    unfold withinScore realizedBranching
+    refine sum_le_sum fun v _ => ?_
+    rw [← Nat.cast_sum]
+    exact Nat.cast_le.mpr (surplusSum S (fun c => (winners (fun e : V × V => covers S e.1)
+      c (c.2.filter fun e => e.2 = v) l).card))
+  obtain ⟨T,ht,le⟩ := repair_payoff conn hn feas pay (fun l =>
+    sub_le_sub (add_le_add le_rfl (h l)) le_rfl)
+  exact ⟨T,ht,(net_harmonic feas).trans le⟩
 
 /-- Both certified bounds use one and the same maximizing LP vector.
 The objective lower bound is *not* substituted for the harmonic payoff. -/

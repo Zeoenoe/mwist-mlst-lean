@@ -15,6 +15,8 @@ public import MWISTMLST.Upgrade.ColumnOrder
 public import MWISTMLST.Upgrade.OrdinaryScores
 public import MWISTMLST.Upgrade.HarmonicTree
 public import MWISTMLST.Upgrade.ExactLeaves
+public import MWISTMLST.Upgrade.ReducedProof
+public import MWISTMLST.Upgrade.PricedLP
 public import MWISTMLST.MLST.Compression
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
@@ -67,6 +69,33 @@ run_cmd do
       ``MWISTMLST.Upgrade.Leaf.PieceLP.attainable_repair,
       ``MWISTMLST.Upgrade.Leaf.PieceLP.net_harmonic,
       ``MWISTMLST.Upgrade.Leaf.PieceLP.optimal_lp_and_tree,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.joint_sum,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.double_probability,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.double_witness,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.three_split,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.Race.three,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.Quad.monotone,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.four_exact,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.Quad.triple_eval,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.four_targets,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.singleWin_le,
+      ``MWISTMLST.Upgrade.Leaf.PieceRace.extend_four,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.pay_three,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.pay_four,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.base_all,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.expected_score,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.repaired_score,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.graph_lp_gain,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.cycle_local,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.priced_run,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.core_comparison,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.mixed_comparison,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.portfolio_exists,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.Portfolio.bounds,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.CycleData.gains,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.Completion.bound,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.ReducedInputs.gain,
+      ``MWISTMLST.Upgrade.Leaf.PieceLP.select_reduced,
       ``MWISTMLST.Upgrade.Leaf.PieceOrder.repair,
       ``MWISTMLST.Upgrade.Leaf.PieceOrder.gateScore_le,
       ``MWISTMLST.Upgrade.Leaf.PieceOrder.scoredCandidate,

@@ -7,13 +7,21 @@ lists the verified lemmas, their hypotheses, and the parts of the paper not yet 
 | Problem | What Lean verifies |
 | --- | --- |
 | Maximum Weight Internal Spanning Tree | On a normalized input the [$7/10$ rounding theorem](MWISTMLST/Upgrade/FromInput.lean) now requires only the two-forest partition of the extreme support as its remaining structural hypothesis. The [weighted-tree excess-degree polynomial splits over the reals](MWISTMLST/Upgrade/DegreeRoots.lean) without a real-rootedness assumption. |
-| Maximum Leaf Spanning Tree | Lean verifies [exact enumeration](MWISTMLST/Upgrade/ExactLeaves.lean) for the small branch, [chain compression and leaf density](MWISTMLST/MLST/Compression.lean), the [core counting identity](MWISTMLST/Upgrade/CoreCount.lean), and [local port and gain estimates](MWISTMLST/Upgrade/LeafGain.lean). The $(2/3+1/40{,}000{,}000)$ guarantee for the large branch still requires the candidate construction and its structural estimates. |
+| Maximum Leaf Spanning Tree | [Ordinary LP rounding](MWISTMLST/Upgrade/ScoreTheorem.lean) is proved for arbitrary connected simple graphs with at least three vertices. The [improved selector guarantee](MWISTMLST/Upgrade/ReducedProof.lean) of $2/3+1/40{,}000{,}000$ is conditional in the large branch. |
 
 The [grouped cut](MWISTMLST/Upgrade/AuxiliaryGroups.lean) starts from an actual rooted spanning tree and partitions its edges into connected blocks with checked size and count bounds. It does not assume an auxiliary tree as input. Neither polynomial-time algorithm is yet verified end to end for arbitrary input graphs.
 
-**MLST: from the graph to the ordinary LP.** For every connected simple graph on at least three vertices, [`attained_opt_comparison`](MWISTMLST/Upgrade/PieceOpt.lean) gives a root and an attained ordinary LP optimum, bounded below by an actual maximum-leaf tree. The [finite weighted order](MWISTMLST/Upgrade/PieceRace.lean) now yields exact first-claim and two-stage probabilities, [within-piece expected surplus](MWISTMLST/Upgrade/PieceHarmonic.lean), and a [two-child witness bound](MWISTMLST/Upgrade/TwoClaims.lean). A [full order of the positive LP columns](MWISTMLST/Upgrade/ColumnOrder.lean) gives a repaired tree of the input graph. These statements do not yet give the strengthened expected score at every vertex, the short-cycle comparison on the quotient, or the improved ratio for an arbitrary input graph.
+**MLST: from the graph to a repaired tree.** For every positive integral piece budget $B$, [`graph_lp_gain`](MWISTMLST/Upgrade/ScoreTheorem.lean) proves that there exist an optimal comparison tree $T$, a root, a maximizing LP vector, and a tree $U$ of the input graph with
 
-For the same maximizing LP vector, [`optimal_lp_and_tree`](MWISTMLST/Upgrade/HarmonicTree.lean) also certifies the **net within-piece score on an actual output tree**. This score omits cross-piece bonuses and cannot be replaced by the ordinary LP objective.
+$$
+|L(U)|\ \ge\ \mathrm{LP}_r^*\ \ge
+\frac{2}{3}\mathrm{OPT}+\frac{2}{9}
++\frac{1}{1800}\sum_v(\deg_T(v)-3)_+-\frac{2(n-1)}{B}.
+$$
+
+The [expected score](MWISTMLST/Upgrade/ScoreTheorem.lean) holds for **every feasible vector**, with the same order for wins, cross-piece bonuses and repair. No local arity bound is an input. This is an existence and score proof, not an efficient implementation for finding that order.
+
+**What is conditional.** [`select_reduced`](MWISTMLST/Upgrade/ReducedProof.lean) verifies exact small-instance selection. In the large branch, [`Portfolio.bounds`](MWISTMLST/Upgrade/StarSystem.lean) proves the low-leaf, branch, degree-two and star estimates. The caller still supplies reduction and star data, cycle comparisons and completion data. The [proof map](docs/revised-proof-map.md) gives the precise boundary; these graph constructions and the polynomial running time do not follow from the ordinary LP guarantee.
 
 ## 没有形式化的已有定理
 
