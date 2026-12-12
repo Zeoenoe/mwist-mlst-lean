@@ -2,9 +2,9 @@
 
 This repository accompanies the manuscript **Deterministic Approximation Algorithms
 for Maximum Weight Internal and Maximum Leaf Spanning Trees**, version
-`MWIST_07_and_MLST_23plus`. It is a **partial formalization**. Neither of
-the two graph algorithms has a verified end-to-end polynomial-time theorem
-for this version.
+`MWIST_07_and_MLST_23plus`. The MWIST result includes a [rational algorithm
+and a polynomial oracle-cost theorem](mwist-cost.md). The improved MLST
+result remains conditional in its large branch.
 
 ## Vertex-weighted internal spanning tree
 
@@ -33,7 +33,9 @@ for any finite connected simple graph and any nonnegative real vertex weights,
 $7/10$ of its integer optimum. It does not assume a sparse support, a forest
 partition, or a degree law. Selection of the stationary and extreme points
 uses compactness and classical choice; this is a correctness result, not an
-executable polynomial-time solver.
+executable polynomial-time solver. The separate [C1–C5 proof](mwist-cost.md)
+uses a bounded rational conditional-gradient iteration, coordinate LP calls
+and integer conditional comparisons in place of those two point selections.
 
 | Step | Checked construction or argument |
 | --- | --- |
@@ -51,7 +53,7 @@ executable polynomial-time solver.
 | A1. [Edmonds (1971)](https://doi.org/10.1007/BF01584082), matroid rank inequalities | **Proved for graphs.** [GraphicRank](../MWISTMLST/Upgrade/GraphicRank.lean) gives the inequalities and total rank; [RankGreedy](../MWISTMLST/Upgrade/RankGreedy.lean) proves the converse by greedy comparison and separation. Coordinates off the graph are zero. |
 | A2. [Goemans (2006), Thms. 5–6](https://math.mit.edu/~goemans/PAPERS/bmst-focs06.pdf#page=4), sparse extreme supports | **Required bound proved directly.** For the degree-preserving slice we prove $\lvert E_H(U)\rvert\le 2(\lvert U\rvert-1)$ for nonempty $U$. We neither assume nor claim to formalize the stronger bound in that paper. |
 | A3. [Nash-Williams (1964)](https://doi.org/10.1112/jlms/s1-39.1.12), forest decomposition | **Not required.** The earlier [two-forest route](../MWISTMLST/Upgrade/FromInput.lean) is conditional. The input theorem instead compares the half-vector with one spanning tree, without invoking the decomposition. |
-| A4. [Grötschel, Lovász and Schrijver, Ch. 6](https://doi.org/10.1007/978-3-642-78240-4), optimization over rational polyhedra | **Complexity only.** The polynomial-time optimization and complete bit-cost analysis are outside the Lean correctness theorem. This is not a Lean axiom. |
+| A4. [Grötschel, Lovász and Schrijver, Ch. 6](https://doi.org/10.1007/978-3-642-78240-4), optimization over rational polyhedra | **External implementation.** The extended formulation, coordinate search, call count and size bounds are checked. The runtime of a general LP solver is not derived in Lean. |
 
 The degree law is **already checked** by a weighted determinant proof. The
 alternative route uses spanning-tree stability from [Borcea, Brändén &
@@ -147,7 +149,7 @@ The earlier generic selector accepts a scalar `GainData` hypothesis. [`select_re
 | Order, short cycles and ports | The proof attains the mean realized surplus minus the repair penalty. It does not prove efficient selection of that order by the manuscript's restricted witness evaluations. The labeled quotient LP, exchanges, exterior branch and parity-witness estimates, and their transfer to actual candidates are still inputs to the cycle accounting. |
 | High-girth candidate | Given the component data, Lean sums the attachment leaf bounds, deletion costs and restricted surplus on one tree, including singleton blocks. Constructing the hitting set, deleting edges, attaching the subdivided Petersen graphs, verifying the hypotheses of the girth theorem, and proving transfer back to the original vertices remain to be done. |
 
-**Algorithmic scope.** Standard rational polyhedral optimization is an external tool (Grötschel, Lovász & Schrijver, [*Geometric Algorithms and Combinatorial Optimization*, Ch. 6](https://doi.org/10.1007/978-3-642-78240-4)). It does not establish the full running time of either algorithm. The matching parameters and scan budget have proved bounds, and conditioning has a proved determinant query formula. A full bit-cost analysis and stationary/extreme-point search are not verified. For MLST the small-instance enumeration is executable and proved exact; large-instance candidate generation and the end-to-end time bound remain unverified.
+**Algorithmic scope.** The [MWIST cost certificate](mwist-cost.md) distinguishes verified arithmetic and iteration bounds from externally priced primitives. For MLST the small-instance enumeration is executable and proved exact; large-instance candidate generation and the end-to-end time bound remain unverified.
 
 ## Reproduce
 

@@ -6,10 +6,10 @@ lists the verified lemmas, their hypotheses, and the parts of the paper not yet 
 
 | Problem | What Lean verifies |
 | --- | --- |
-| Maximum Weight Internal Spanning Tree | [`mwist_seven_tenths`](MWISTMLST/Upgrade/InputGuarantee.lean) proves the $7/10$ guarantee for every finite connected simple graph with nonnegative vertex weights. No forest partition, stationary point, or degree law is supplied by the caller. The mathematical map uses classical choice, not a verified polynomial-time search. |
+| Maximum Weight Internal Spanning Tree | [`mwist_seven_tenths`](MWISTMLST/Upgrade/InputGuarantee.lean) proves the $7/10$ guarantee for connected simple graphs with nonnegative real vertex weights. The [rational algorithm and cost proof](docs/mwist-cost.md) verify bounded search, matrix queries and a polynomial operation bound relative to priced primitives. |
 | Maximum Leaf Spanning Tree | [Ordinary LP rounding](MWISTMLST/Upgrade/ScoreTheorem.lean) is proved for arbitrary connected simple graphs with at least three vertices. The [improved selector guarantee](MWISTMLST/Upgrade/ReducedProof.lean) of $2/3+1/40{,}000{,}000$ is conditional in the large branch. |
 
-The [grouped cut](MWISTMLST/Upgrade/AuxiliaryGroups.lean) starts from an actual rooted spanning tree and partitions its edges into connected blocks with checked size and count bounds. It does not assume an auxiliary tree as input. Neither polynomial-time algorithm is yet verified end to end for arbitrary input graphs.
+The [grouped cut](MWISTMLST/Upgrade/AuxiliaryGroups.lean) starts from an actual rooted spanning tree and partitions its edges into connected blocks with checked size and count bounds. It does not assume an auxiliary tree as input.
 
 **MLST: from the graph to a repaired tree.** For every positive integral piece budget $B$, [`graph_lp_gain`](MWISTMLST/Upgrade/ScoreTheorem.lean) proves that there exist an optimal comparison tree $T$, a root, a maximizing LP vector, and a tree $U$ of the input graph with
 
@@ -28,9 +28,12 @@ The [expected score](MWISTMLST/Upgrade/ScoreTheorem.lean) holds for **every feas
 The [proof map](docs/revised-proof-map.md#mwist-literature-and-proof-dependencies)
 records four literature results. The graphic rank characterization (Edmonds)
 and the required support bound (related to Goemans) are proved in Lean.
-Greedy comparison replaces the Nash-Williams forest decomposition. Rational
-polyhedral optimization (Grötschel, Lovász and Schrijver) concerns the
-unverified running time. None of these results is an extra Lean axiom.
+Greedy comparison replaces the Nash-Williams forest decomposition.
+The [rational run](MWISTMLST/Upgrade/RunCertificate.lean) uses a
+polynomial number of rational LP calls and explicitly accounts for the
+determinant and comparison circuits. The LP implementation and the cost
+of the other primitives are not verified machine code. No external
+optimization theorem is a Lean axiom.
 
 ## MLST: literature results not yet formalized
 
